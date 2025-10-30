@@ -1,0 +1,135 @@
+{% extends 'loanf/base.html' %}
+{% block title %}Members{% endblock %}
+
+{% block content %}
+<h2 class="text-center mt-3 mb-4" style="color:#204d99;">Members</h2>
+
+<a href="{% url 'member_create' %}" 
+   style="display:inline-block; background:#204d99; color:white; padding:10px 18px; border-radius:8px; text-decoration:none; margin-bottom:12px;">
+  + Add New Member
+</a>
+
+<table class="table table-bordered text-center align-middle bg-white" style="width:100%;">
+  <thead style="background:#204d99; color:white;">
+    <tr>
+      <th>Member ID</th>
+      <th>First Name</th>
+      <th>Last Name</th>
+      <th>Email</th>
+      <th>Phone</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for member in page_obj %}
+    <tr>
+      <td class="member-id-cell" data-id="{{ member.id }}" style="cursor:pointer; color:#0d6efd; font-weight:600;">
+        {{ member.member_id }}
+      </td>
+      <td>{{ member.first_name }}</td>
+      <td>{{ member.last_name }}</td>
+      <td>{{ member.email }}</td>
+      <td>{{ member.phone_number }}</td>
+      <td>{{ member.is_active|yesno:"Active,Inactive" }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6">No members found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<div style="text-align:center; margin-top:12px;">
+  {% if page_obj.has_previous %}
+    <a href="?page=1">first</a>
+    <a href="?page={{ page_obj.previous_page_number }}">previous</a>
+  {% endif %}
+  <span style="margin:0 10px;">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}">next</a>
+    <a href="?page={{ page_obj.paginator.num_pages }}">last</a>
+  {% endif %}
+</div>
+
+<!-- Floating suggestion box styling -->
+<style>
+#floatingSuggestion {
+  position: absolute;
+  display: none;
+  z-index: 2000;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+  padding: 6px 10px;
+  min-width: 140px;
+  font-size: 14px;
+  text-align: left;
+}
+#floatingSuggestion a {
+  display: block;
+  color: #000;
+  text-decoration: none;
+  padding: 4px 2px;
+}
+#floatingSuggestion a:hover {
+  text-decoration: underline;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  
+  const updateBase = "{% url 'member_update' 0 %}";
+  const deleteBase = "{% url 'member_delete' 0 %}";
+  
+
+  // floating suggestion box
+  let floating = document.createElement('div');
+  floating.id = 'floatingSuggestion';
+  document.body.appendChild(floating);
+
+  function makeUrl(base, id) {
+    return base.replace('/0/', `/${id}/`);
+  }
+
+  function positionFloating(cell) {
+    const rect = cell.getBoundingClientRect();
+    const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+    const scrollLeft = window.pageXOffset || document.documentElement.scrollLeft;
+    floating.style.left = (rect.left + scrollLeft) + 'px';
+    floating.style.top = (rect.bottom + scrollTop + 6) + 'px';
+  }
+
+  const cells = document.querySelectorAll('.member-id-cell');
+  cells.forEach(cell => {
+    cell.addEventListener('click', function(e) {
+      e.stopPropagation();
+      const id = cell.dataset.id;
+      if (!id) return;
+
+      const u = makeUrl(updateBase, id);
+      const d = makeUrl(deleteBase, id);
+
+      floating.innerHTML = `
+        <a href="${u}">Update</a>
+        <a href="${d}">Delete</a>
+      `;
+      positionFloating(cell);
+      floating.style.display = 'block';
+    });
+  });
+
+  document.addEventListener('click', function(e) {
+    if (!e.target.closest('#floatingSuggestion') && !e.target.closest('.member-id-cell')) {
+      floating.style.display = 'none';
+    }
+  });
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') floating.style.display = 'none';
+  });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,298 @@
+/* ---------- Base Layout ---------- */
+body {
+    font-family: "Poppins", Arial, sans-serif;
+    margin: 0;
+    display: flex;
+    background: linear-gradient(135deg, #e3f2fd 60%, #f8f9fa 100%);
+    color: #000; /* black text */
+    min-height: 100vh;
+}
+
+/* ---------- Sidebar Navigation ---------- */
+nav {
+    width: 240px;
+    height: 100vh;
+    background: linear-gradient(180deg, #0b2545 0%, #142850 100%); /* dark blues */
+    padding-top: 30px;
+    position: fixed;
+    left: 0;
+    top: 0;
+    color: #fff;
+    box-shadow: 3px 0 10px rgba(0, 0, 0, 0.3);
+}
+
+nav ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+nav ul li {
+    margin: 12px 0;
+}
+
+nav ul li a {
+    display: block;
+    padding: 14px 24px;
+    background-color: rgba(255 255 255 / 0.1);
+    color: #d1d9e6; /* light blueish white */
+    font-weight: 700;
+    border-radius: 8px;
+    text-align: center;
+    text-decoration: none;
+    transition: background-color 0.3s ease, transform 0.3s ease;
+}
+
+nav ul li a:hover,
+nav ul li a.active {
+    background-color: #ffffff;
+    color: #0b2545; /* dark blue text */
+    font-weight: 800;
+    transform: translateX(8px);
+    box-shadow: 0 4px 10px rgba(255, 255, 255, 0.7);
+}
+
+/* ---------- Main Container ---------- */
+.container {
+    margin-left: 260px; /* space for sidebar */
+    padding: 40px 30px;
+    width: calc(100% - 260px);
+    background: #ffffff;
+    border-radius: 12px 0 0 12px;
+    box-shadow: inset 0 0 18px #ccc;
+    min-height: 100vh;
+}
+
+/* ---------- Header ---------- */
+h2 {
+    font-size: 30px;
+    margin-bottom: 24px;
+    color: #0b2545; /* dark blue */
+    border-left: 8px solid #142850; /* slightly lighter blue */
+    padding-left: 18px;
+    text-shadow: 1px 1px 4px #a1addf9a;
+}
+
+/* ---------- Add Button ---------- */
+a[href*='loan_create'] {
+    display: inline-block;
+    padding: 14px 22px;
+    background: linear-gradient(90deg, #0b2545 60%, #142850 100%);
+    color: white;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 700;
+    margin-bottom: 24px;
+    box-shadow: 0 5px 12px rgba(20, 40, 80, 0.5);
+    transition: background 0.25s ease, transform 0.2s ease;
+}
+
+a[href*='member_create'] {
+    display: inline-block;
+    padding: 14px 22px;
+    background: linear-gradient(90deg, #0b2545 60%, #142850 100%);
+    color: white;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 700;
+    margin-bottom: 24px;
+    box-shadow: 0 5px 12px rgba(20, 40, 80, 0.5);
+    transition: background 0.25s ease, transform 0.2s ease;
+}
+a[href*='loan_create']:hover {
+    background: linear-gradient(90deg, #142850 60%, #0b2545 100%);
+    transform: scale(1.05);
+    box-shadow: 0 7px 18px rgba(11, 37, 69, 0.7);
+}
+
+/* ---------- Table Styling ---------- */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    background: #fefefe;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+th, td {
+    padding: 16px 20px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 15px;
+    color: #0b2545; /* dark blue text */
+}
+
+th {
+    background: #0b2545; /* solid dark blue */
+    color: white;
+    text-transform: uppercase;
+}
+
+tr:nth-child(even) {
+    background-color: #e6eaf1; /* very light blue */
+}
+
+tr:hover {
+    background-color: #cbd2e8; /* soft blue highlight */
+    transition: background-color 0.2s ease-in-out;
+}
+
+/* ---------- Action Links as Buttons ---------- */
+/* Action Buttons in Tables */
+td a {
+    display: inline-block;
+    padding: 8px 18px;
+    margin: 0 6px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    color: white;
+    text-decoration: none;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+    transition: background-color 0.3s ease;
+    min-width: 70px;         /* For consistent button width */
+    text-align: center;      /* Center text */
+}
+
+/* Edit Button */
+td a.btn-edit {
+    background-color: #198754; /* Bootstrap green */
+}
+td a.btn-edit:hover {
+    background-color: #146c43;
+}
+
+/* Update Button */
+td a.btn-update {
+    background-color: #0d6efd; /* Bootstrap blue */
+}
+td a.btn-update:hover {
+    background-color: #0b5ed7;
+}
+
+/* Delete Button */
+td a.btn-delete {
+    background-color: #dc3545; /* Bootstrap red */
+}
+td a.btn-delete:hover {
+    background-color: #b02a37;
+}
+.btn-schedule {
+    background-color: #007bff;  /* Bootstrap blue */
+}
+.btn-schedule:hover {
+    background-color: #0069d9;
+}
+
+/* Download Excel: Dark Green or different color */
+.btn-download {
+    background-color: #218838;  /* Dark green */
+}
+.btn-download:hover {
+    background-color: #19692c;
+}
+/* ---------- Pagination ---------- */
+.pagination {
+    margin-top: 24px;
+    text-align: center;
+}
+
+.pagination a {
+    color: #0b2545;
+    padding: 8px 16px;
+    margin: 4px;
+    text-decoration: none;
+    border: 2px solid #0b2545;
+    border-radius: 6px;
+    font-weight: 600;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.pagination a:hover {
+    background-color: #0b2545;
+    color: white;
+}
+/* Filter form container */
+.filter-form {
+    margin-bottom: 24px;
+    display: flex;
+    flex-wrap: wrap;   /* Responsive wrap on small screens */
+    gap: 16px;
+    align-items: center;
+}
+
+/* Style for select dropdowns */
+.filter-form select {
+    padding: 10px 12px;
+    border-radius: 6px;
+    border: 1.5px solid #4a74d1;  /* Blue border */
+    background-color: #ffffff;
+    font-size: 14px;
+    color: #224abe;
+    min-width: 140px;
+    transition: border-color 0.25s ease;
+}
+
+.filter-form select:hover,
+.filter-form select:focus {
+    border-color: #204d99;   /* Darker blue on hover/focus */
+    outline: none;
+}
+
+/* Style for buttons */
+.filter-form button[type="submit"],
+.filter-form .reset-btn {
+    padding: 10px 24px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    border: none;
+    transition: background-color 0.3s ease;
+}
+
+/* Filter button */
+.filter-form button[type="submit"] {
+    background: linear-gradient(90deg, #204d99 60%, #4a74d1 100%);
+    color: white;
+    box-shadow: 0 3px 8px rgba(74, 116, 209, 0.45);
+}
+
+.filter-form button[type="submit"]:hover {
+    background: linear-gradient(90deg, #4a74d1 60%, #204d99 100%);
+}
+
+/* Reset link styled as button */
+.filter-form .reset-btn {
+    background-color: transparent;
+    border: 2px solid #204d99;
+    color: #204d99;
+    text-decoration: none;
+    display: inline-block;
+    text-align: center;
+    box-shadow: none;
+}
+
+.filter-form .reset-btn:hover {
+    background-color: #204d99;
+    color: white;
+    box-shadow: 0 3px 8px rgba(74, 116, 209, 0.45);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 768px) {
+    nav {
+        width: 180px;
+    }
+
+    .container {
+        margin-left: 190px;
+        padding: 20px 15px;
+    }
+
+    table, th, td {
+        font-size: 14px;
+    }
+}

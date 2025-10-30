@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <title>{% block title %}SACCO Loan System{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'loanf/style.css' %}">
+</head>
+<body>
+    <nav>
+        <h2 class="nav-title">Loan System</h2>
+        <ul>
+            <li><a href="{% url 'home' %}" class="nav-link">Home</a></li>
+            <li><a href="{% url 'member_list' %}" class="nav-link">Members</a></li>
+            <li><a href="{% url 'loan_list' %}" class="nav-link">Loans</a></li>
+            <li><a href="{% url 'interest_list' %}" class="nav-link">Interests</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        {% block content %}{% endblock %}
+    </div>
+
+    <!-- ✅ Add this block before </body> -->
+    {% block extra_js %}{% endblock %}
+
+</body>
+</html>

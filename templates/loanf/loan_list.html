@@ -1,0 +1,186 @@
+{% extends 'loanf/base.html' %}
+
+{% block title %}Loans{% endblock %}
+
+{% block content %}
+<h2 class="text-center mt-3 mb-4" style="color:#204d99;">Loans</h2>
+
+<a href="{% url 'loan_create' %}" 
+   style="display:inline-block; background:#204d99; color:white; padding:10px 18px; border-radius:8px; text-decoration:none; margin-bottom:12px;">
+  + Add New Loan
+</a>
+
+<table class="table table-bordered text-center align-middle bg-white" style="width:100%;">
+  <thead style="background:#204d99; color:white;">
+    <tr>
+      <th>Loan ID</th>
+      <th>Member</th>
+      <th>Principal</th>
+      <th>Balance</th>
+      <th>Interest Rate</th>
+      <th>Start Date</th>
+      <th>Term (Months)</th>
+      <th>Method</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for loan in page_obj %}
+    <tr>
+      <td class="loan-id-cell" data-id="{{ loan.id }}" style="cursor:pointer; color:#0d6efd; font-weight:600;">
+        {{ loan.loan_id }}
+      </td>
+
+      <td>{{ loan.member_display }}</td>
+      <td>{{ loan.principal_amount }}</td>
+      <td>{{ loan.balance }}</td>
+      <td>{{ loan.interest_rate }}%</td>
+      <td>{{ loan.start_date }}</td>
+      <td>{{ loan.loan_term_months }}</td>
+      <td>{{ loan.interest_method }}</td>
+      <td>{{ loan.status }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="9">No loans found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<div style="text-align:center; margin-top:12px;">
+  {% if page_obj.has_previous %}
+    <a href="?page=1">first</a>
+    <a href="?page={{ page_obj.previous_page_number }}">previous</a>
+  {% endif %}
+  <span style="margin:0 10px;">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}">next</a>
+    <a href="?page={{ page_obj.paginator.num_pages }}">last</a>
+  {% endif %}
+</div>
+
+<!-- Styles for floating suggestion box -->
+<style>
+/* floating message-style box */
+#floatingSuggestion {
+  position: absolute;
+  display: none;            /* hidden by default */
+  z-index: 2000;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+  padding: 6px 10px;
+  min-width: 140px;
+  font-size: 14px;
+  text-align: left;
+}
+#floatingSuggestion a {
+  display: block;           /* one per line */
+  color: #000;
+  text-decoration: none;
+  padding: 4px 2px;
+}
+#floatingSuggestion a:hover { text-decoration: underline; }
+</style>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+/*
+  Robust floating suggestion box for Loan ID clicks.
+  Uses Django-rendered base URLs and replaces `0` with the id.
+*/
+document.addEventListener('DOMContentLoaded', function() {
+  // Prepare base URLs using Django url tag (replace '0' with real id later)
+  const updateBase = "{% url 'loan_update' 0 %}";
+  const deleteBase = "{% url 'loan_delete' 0 %}";
+  const scheduleBase = "{% url 'loan_schedule' 0 %}";
+  const downloadBase = "{% url 'download_schedule_excel' 0 %}";
+
+  // Create single floating suggestion element and append to body
+  let floating = document.createElement('div');
+  floating.id = 'floatingSuggestion';
+  document.body.appendChild(floating);
+
+  // Helper: build final URL from base by replacing the '0' segment with id
+  function makeUrl(base, id) {
+    // base likely contains '/.../0/...'
+    return base.replace('/0/', `/${id}/`);
+  }
+
+  // Position floating element under the target cell (small dropdown just below)
+  function positionFloating(cell) {
+    const rect = cell.getBoundingClientRect();
+    const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+    const scrollLeft = window.pageXOffset || document.documentElement.scrollLeft;
+
+    // place floating box a little below the cell
+    floating.style.left = (rect.left + scrollLeft) + 'px';
+    floating.style.top = (rect.bottom + scrollTop + 6) + 'px';
+  }
+
+  // Attach click handler to every loan-id cell
+  const cells = document.querySelectorAll('.loan-id-cell');
+  cells.forEach(cell => {
+    cell.addEventListener('click', function(e) {
+      e.stopPropagation();
+      const id = cell.dataset.id;
+      if (!id) { console.warn('loan id missing on cell'); return; }
+
+      // build links using the Django base URLs
+      const u = makeUrl(updateBase, id);
+      const d = makeUrl(deleteBase, id);
+      const s = makeUrl(scheduleBase, id);
+      const dl = makeUrl(downloadBase, id);
+
+      // fill content (one link per line, message-like)
+      floating.innerHTML = `
+        <a href="${u}">Update</a>
+        <a href="${d}">Delete</a>
+        <a href="${s}">Schedule</a>
+        <a href="${dl}">Download</a>
+      `;
+
+      positionFloating(cell);
+      floating.style.display = 'block';
+    });
+  });
+
+  // Hide when clicking elsewhere
+  document.addEventListener('click', function(e) {
+    if (!e.target.closest('#floatingSuggestion') && !e.target.closest('.loan-id-cell')) {
+      floating.style.display = 'none';
+    }
+  });
+
+  // reposition on window resize/scroll if visible
+  window.addEventListener('scroll', function() {
+    if (floating.style.display === 'block') {
+      // find currently active cell by checking which cell's id matches first link's URL
+      const firstLink = floating.querySelector('a');
+      if (firstLink) {
+        const href = firstLink.getAttribute('href');
+        // extract id from href (last numeric segment)
+        const m = href.match(/\/(\d+)\/(update|delete|schedule|download|download_excel|download_excel)\/?$/);
+        if (m && m[1]) {
+          const id = m[1];
+          const cell = document.querySelector(`.loan-id-cell[data-id="${id}"]`);
+          if (cell) positionFloating(cell);
+        }
+      }
+    }
+  });
+
+  // small safety: hide on Escape
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') floating.style.display = 'none';
+  });
+
+  // Debug helper: log if any JS error occurs
+  window.addEventListener('error', function(event) {
+    console.error('JS error:', event.message, 'at', event.filename + ':' + event.lineno);
+  });
+});
+</script>
+{% endblock %}

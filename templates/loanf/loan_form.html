@@ -1,0 +1,172 @@
+{% extends 'loanf/base.html' %}
+{% block title %}Add Loan{% endblock %}
+
+{% block content %}
+<div class="center-viewport-bg">
+  <div class="center-form-container">
+    <h2 class="text-center text-primary fw-bold mb-4">
+      {% if form.instance.pk %}Edit Loan{% else %}Add Loan{% endif %}
+    </h2>
+    <form method="post" id="loanForm" class="mx-auto" style="max-width:500px;">
+      {% csrf_token %}
+      <div class="mb-4">
+        <label for="id_member" class="form-label big-label">Select Member</label>
+        {{ form.member }}
+      </div>
+      <div class="mb-4">
+        <label for="id_principal_amount" class="form-label big-label">Principal Amount</label>
+        {{ form.principal_amount }}
+      </div>
+      <div class="mb-4">
+        <label for="id_balance" class="form-label big-label">Balance</label>
+        {{ form.balance }}
+      </div>
+      <div class="mb-4">
+        <label for="id_interest_method" class="form-label big-label">Interest Method</label>
+        {{ form.interest_method }}
+      </div>
+      <div class="mb-4">
+        <label for="id_interest_rate" class="form-label big-label">Interest Rate (%)</label>
+        {{ form.interest_rate }}
+      </div>
+      <div class="mb-4">
+        <label for="id_loan_term_months" class="form-label big-label">Loan Term (Months)</label>
+        {{ form.loan_term_months }}
+      </div>
+      <div class="mb-4">
+        <label for="id_start_date" class="form-label big-label">Start Date</label>
+        {{ form.start_date }}
+      </div>
+      <div class="mb-4">
+        <label for="id_status" class="form-label big-label">Status</label>
+        {{ form.status }}
+      </div>
+      <div class="alert alert-info small mt-4">
+        💡 <strong>Note:</strong> When you choose an <b>Interest Method</b>, the system automatically applies its fixed rate.
+      </div>
+      <div class="text-center mt-5">
+        <button type="submit" class="btn btn-primary big-save-btn px-5 py-3 me-2">
+          {% if form.instance.pk %}Update{% else %}Save{% endif %}
+        </button>
+        <a href="{% url 'loan_list' %}" class="btn btn-secondary px-4 py-2">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style>
+body {
+  font-family: 'Poppins', sans-serif;
+}
+
+.center-viewport-bg {
+  min-height: 100vh;
+  width: 100vw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f8f9ff;
+}
+.center-form-container {
+  background: #fff;
+  border-radius: 25px;
+  box-shadow: 0 0 40px 0 #bed9ff4d;
+  padding: 46px 32px 42px 32px;
+  max-width: 700px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+#loanForm {
+  width: 100%;
+  max-width: 500px;
+  margin-left: auto;
+  margin-right: auto;
+}
+#loanForm label.form-label.big-label {
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin-bottom: 14px;
+  color: #204d99;
+}
+#loanForm input,
+#loanForm select {
+  border-radius: 10px;
+  padding: 15px 15px;
+  border: 1.5px solid #bcd0f5;
+  background-color: #f9fbff;
+  font-size: 18px;
+  width: 100%;
+  transition: all 0.3s ease;
+  margin-bottom: 21px;
+  margin-top: 0;
+}
+#loanForm input:focus,
+#loanForm select:focus {
+  border-color: #204d99;
+  box-shadow: 0 0 8px rgba(32, 77, 153, 0.25);
+  background-color: #fff;
+  outline: none;
+}
+.big-save-btn {
+  font-size: 1.5rem;
+  padding: 20px 70px !important;
+  font-weight: 700;
+  border-radius: 13px;
+  background: linear-gradient(90deg, #007bff 70%, #28c76f 100%);
+  color: #fff;
+  border: none;
+  transition: 0.3s;
+  box-shadow: 0 4px 32px 0 rgba(32, 77, 153, 0.15);
+  letter-spacing: 1px;
+}
+.big-save-btn:hover {
+  opacity: 0.93;
+  transform: scale(1.05);
+  background: linear-gradient(90deg, #204d99 70%, #1ace5f 100%);
+}
+.btn-secondary {
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 1.05rem;
+  padding: 13px 38px;
+}
+@media (max-width: 700px) {
+  .center-form-container {
+    padding: 14px 5px 22px 5px;
+    border-radius: 8px;
+  }
+  #loanForm {
+    max-width: 99vw !important;
+    padding: 0;
+  }
+}
+</style>
+
+<script>
+const FIXED_INTEREST_RATES = {
+  "Flat": 10,
+  "Reducing": 12,
+  "Simple": 9,
+  "Compound": 8,
+  "Balloon": 11,
+  "Constant": 10.5
+};
+document.addEventListener("DOMContentLoaded", function () {
+  const interestMethodSelect = document.getElementById("id_interest_method");
+  const interestRateInput = document.getElementById("id_interest_rate");
+  if (interestRateInput) {
+    interestRateInput.readOnly = true;
+    interestRateInput.style.backgroundColor = "#eef3fb";
+    interestRateInput.style.cursor = "not-allowed";
+  }
+  if (interestMethodSelect && interestRateInput) {
+    interestMethodSelect.addEventListener("change", function () {
+      const selected = this.value;
+      interestRateInput.value = FIXED_INTEREST_RATES[selected] || "";
+    });
+  }
+});
+</script>
+{% endblock %}

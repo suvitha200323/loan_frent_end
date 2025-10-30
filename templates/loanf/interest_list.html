@@ -1,0 +1,90 @@
+{% extends 'loanf/base.html' %}
+
+{% block title %}Interest Records{% endblock %}
+
+{% block content %}
+<h2>Loan Interest Records</h2>
+
+<form method="get" class="filter-form">
+  
+    <!--<select name="member">
+        <option value="">All Members</option>
+        {% for m in members %}
+            <option value="{{ m.id }}" {% if request.GET.member == m.id|stringformat:"s" %}selected{% endif %}>
+                {{ m.first_name }} {{ m.last_name }}
+            </option>
+        {% endfor %}
+    </select> -->
+
+    <!-- Method Filter -->
+    <select name="method">
+        <option value="">All Methods</option>
+        <option value="Reducing" {% if request.GET.method == 'Reducing' %}selected{% endif %}>Reducing</option>
+        <option value="Flat" {% if request.GET.method == 'Flat' %}selected{% endif %}>Flat</option>
+        <option value="Balloon" {% if request.GET.method == 'Balloon' %}selected{% endif %}>Balloon</option>
+        <option value="Constant" {% if request.GET.method == 'Constant' %}selected{% endif %}>Constant</option>
+        <option value="Simple" {% if request.GET.method == 'Simple' %}selected{% endif %}>Simple</option>
+        <option value="Compound" {% if request.GET.method == 'Compound' %}selected{% endif %}>Component</option>
+    </select>
+
+    <!-- Month Filter
+    <input type="month" name="month" 
+           value="{% if request.GET.month and request.GET.year %}{{ request.GET.year }}-{{ request.GET.month|stringformat:"02d" }}{% endif %}"> -->
+
+    <button type="submit">Filter</button>
+    <a href="{% url 'interest_list' %}" class="reset-btn">Reset</a>
+</form>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Loan</th>
+            <th>Month</th>
+            <th>Interest Amount</th>
+            <th>Principal Component</th>
+            <th>Rate</th>
+            <th>Method</th>
+            <th>Monthly due</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for interest in page_obj %}
+        <tr>
+            <td>{{ interest.loan.loan_id }} ({{ interest.loan.member.first_name }} {{ interest.loan.member.last_name }})</td>
+            <td>{{ interest.month}}</td>
+            <td>{{ interest.interest_amount }}</td>
+            <td>{{ interest.principal_component }}</td>
+            <td>{{ interest.interest_rate }}%</td>
+            <td>{{ interest.method }}</td>
+            <td>{{ interest.monthly_due }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="6">No interest records found.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+<div class="pagination">
+  <span class="step-links">
+    {% if page_obj.has_previous %}
+      <a href="?page=1{% if params %}&{{ params.urlencode }}{% endif %}">first</a>
+      <a href="?page={{ page_obj.previous_page_number }}{% if params %}&{{ params.urlencode }}{% endif %}">previous</a>
+    {% endif %}
+
+    <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+
+    {% if page_obj.has_next %}
+      <a href="?page={{ page_obj.next_page_number }}{% if params %}&{{ params.urlencode }}{% endif %}">next</a>
+      <a href="?page={{ page_obj.paginator.num_pages }}{% if params %}&{{ params.urlencode }}{% endif %}">last</a>
+    {% endif %}
+  </span>
+</div>
+
+
+
+
+
+
+
+{% endblock %}

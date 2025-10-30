@@ -1,0 +1,32 @@
+{% extends 'loanf/base.html' %}
+{% block title %}
+${{loan.member_display}}
+
+{% endblock %}
+
+{% block content %}
+
+<table border="1">
+    
+    <tr>
+        <th>Month</th>
+        <th>Interest Amount</th>
+        <th>Principal Component</th>
+        <th>Interest Rate</th>
+        <th>Method</th>
+        <th>Monthly Due</th>
+    </tr>
+    {% for item in schedule %}
+    <tr>
+        <td>{{ item.month }}</td>
+        <td>{{ item.interest_amount }}</td>
+        <td>{{ item.principal_component }}</td>
+        <td>{{ item.interest_rate }}%</td>
+        <td>{{ item.method }}</td>
+        <td>{{ item.monthly_due }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5">No schedule found for this loan.</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}
